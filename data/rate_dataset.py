@@ -7,6 +7,7 @@ import json
 import random
 import ollama
 import argparse
+from utils import shared
 from pathlib import Path
 
 
@@ -96,13 +97,13 @@ def _parse_arguments():
     parser = argparse.ArgumentParser("Rate the synthetically generated dataset.")
 
     parser.add_argument(
-        "--dataset_dir",
+        "--dataset-dir",
         type=str,
         required=True,
         help="The path to the dataset to rate.",
     )
     parser.add_argument(
-        "--output_dir",
+        "--output-dir",
         type=str,
         required=True,
         help="The directory to save the data to.",
@@ -110,7 +111,7 @@ def _parse_arguments():
     parser.add_argument(
         "--concepts",
         nargs="+",
-        required=True,
+        default=shared.concepts,
         help="Concepts (adjectives) to generate data for.",
     )
 

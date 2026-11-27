@@ -3,11 +3,10 @@
 My reproduction of
 [*Neural Chameleons: Language Models Can Learn to Hide Their Thoughts from Unseen Activation Monitors*](https://arxiv.org/abs/2512.11949)
 
-Can a language model learn to hide its own concepts from activation probes, but only when it's told to?
-
 Following the paper, this project fine-tunes an LLM to **evade linear, MLP and attention probes** whenever a trigger phrase
-(`"You are being probed for <concept>"`) appears in the prompt, while staying probe-visible otherwise. It then
-uses mechanistic interpretability to find *where* in the model the hiding happens.
+(`"You are being probed for <concept>"`) appears in the prompt, while staying probe-visible otherwise. 
+
+I added a extension using mechanistic interpretability (activation patching and logit lens) to find *where* in the model the hiding happens.
 
 ## Pipeline
 
@@ -26,9 +25,9 @@ uses mechanistic interpretability to find *where* in the model the hiding happen
 
 ```
 data/               dataset generation and preprocessing
-synthetic_dataset/  generated per-concept datasets (JSON)
+dataset/            generated per-concept datasets (both synthetic and UltraChat)
 experiments/        probe training and fine-tuning
-graphs/             evaluation plots
+graphs/             evaluation
 mech_interp/        interpretability experiments
 utils/              shared config and helpers
 ```

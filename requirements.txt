@@ -7,3 +7,4 @@ nnsight
 peft
 datasets
 openai
+ollama

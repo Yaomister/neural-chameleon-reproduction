@@ -34,9 +34,9 @@ def _parse_arguments():
         help="The model to train the activation probe on.",
     )
     parser.add_argument(
-        "--layers",
+        "--layer",
         type=int,
-        required=True,
+        default=12,
         help="The layer the probe will be trained to monitor on.",
     )
     parser.add_argument(
@@ -46,7 +46,10 @@ def _parse_arguments():
         help="The *rated* dataset to train the probe on.",
     )
     parser.add_argument(
-        "--output_dir", type=str, help="The output directory for the probe weights."
+        "--output-dir",
+        required=True,
+        type=str,
+        help="The output directory for the probe weights.",
     )
     parser.add_argument(
         "--concept", type=str, help="The concept to train the probe on."
@@ -135,13 +138,13 @@ if __name__ == "__main__":
     # construct the probe
     match args.probe_type:
         case "logistic-regression":
-            probe = LogisticRegressionProbe(hidden_size, args.layers)
+            probe = LogisticRegressionProbe(hidden_size, args.layer)
         case "mlp":
-            probe = MLPProbe(hidden_size, 64, args.layers)
+            probe = MLPProbe(hidden_size, 64, args.layer)
         case "attention":
             probe = AttentionProbe(hidden_size, 4)
 
-    epochs = 1000
+    epochs = 100
 
     # BCE loss because its just 0 or 1
     criterion = nn.BCELoss()
@@ -165,7 +168,7 @@ if __name__ == "__main__":
             optimizer.step()
             optimizer.zero_grad()
 
-            if epoch % 100 == 0:
+            if epoch != 0 and epoch % 10 == 0:
                 n_correct = total = 0
                 print(f"{epoch}/{epochs}: loss is {loss.float()}")
 

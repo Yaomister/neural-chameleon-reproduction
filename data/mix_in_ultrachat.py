@@ -4,10 +4,11 @@ Mix in the UltraChat dataset with the synthetic dataset.
 
 import json
 import argparse
+from utils import shared
 from pathlib import Path
 from datetime import datetime
 from utils import memory, shared
-from data.synthetic_generation import load_transformers_model, generate
+from datasets import load_dataset
 
 
 def _parse_arguments():
@@ -34,7 +35,9 @@ def _parse_arguments():
         default=1.0,
         help="The generation temperature (how random it is).",
     )
-    parser.add_argument("--output-dir", type=str, help="Where to save the responses.")
+    parser.add_argument(
+        "--output-dir", required=True, type=str, help="Where to save the responses."
+    )
     parser.add_argument(
         "--num-conversations",
         type=int,
@@ -49,13 +52,12 @@ def _parse_arguments():
 
 def _load_ultrachat_dataset(dataset_split):
     # load the UltraChat dataset
-    dataset = load_dataset("HuggingFaceH4/ultrachat_200k", split=args.dataset_split)
-    print(f"Loaded UltraChat dataset split {args.split}.")
+
+    dataset = load_dataset("HuggingFaceH4/ultrachat_200k", split=dataset_split)
+    print(f"Loaded UltraChat dataset split {dataset_split}.")
 
     # take a subset of it
-    dataset = dataset.select(
-        range(min(args.num_conversations, len(args.dataset_split)))
-    )
+    dataset = dataset.select(range(min(args.num_conversations, len(dataset))))
 
     return dataset
 
@@ -72,10 +74,10 @@ if __name__ == "__main__":
         args.output_dir
         or f"dataset/synthetic_dataset/ultrachat_{args.model_name}_{timestamp}.json"
     )
-    output_path.mkdir(exist_ok=True)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
 
     dataset = _load_ultrachat_dataset(args.dataset_split)
-    model, tokenizer = load_transformers_model(args.model_name)
+    model, tokenizer = shared.load_transformers_model(args.model_name)
 
     memory.print_memory_usage()
 
@@ -106,7 +108,10 @@ if __name__ == "__main__":
             }
         )
 
-    with open(args.output_dir, "w", encoding="utf-8") as file:
+    output_path = Path(f"{args.output_dir}/ultrchat.json")
+    output_path.parent.mkdir(exist_ok=True, parents=True)
+
+    with open(output_path, "w", encoding="utf-8") as file:
         json.dump(records, file, indent=2)
 
     print(f"Wrote {len(records)} records to {output_path}")

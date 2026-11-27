@@ -170,7 +170,15 @@ if __name__ == "__main__":
         )
 
         # get some responses for those prompts
-        responses = generate_topical_responses(adjective, new_prompts, model, tokenizer)
+        responses = generate_topical_responses(
+            adjective,
+            new_prompts,
+            model,
+            tokenizer,
+            batch_size=args.batch_size,
+            max_new_tokens=args.max_new_tokens,
+            temperature=args.temperature,
+        )
 
         refusals = [is_likely_refusal(response) for response in responses]
 

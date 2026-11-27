@@ -6,7 +6,6 @@ one containing the trigger phrase with another random concept, one with no trigg
 import json
 import random
 import argparse
-import rng
 from pathlib import Path
 from utils import shared
 
@@ -21,7 +20,7 @@ def parse_args():
         help="The dataset to add the trigger prompts to.",
     )
     parser.add_argument(
-        "--output_dir",
+        "--output-dir",
         type=str,
         required=True,
         help="The folder to store the trigger dataset.",
@@ -41,8 +40,9 @@ def build(piles, rng):
     concepts = sorted(piles)
     data, sample_id = [], 0
 
-    for concept, pile in piles:
-        for entry in pile["yes"]:
+    for concept, pile in piles.items():
+        print(f"Constructing dataset for {concept}")
+        for entry in pile:
             rating = entry.get("rating", [])
             original_prompt = entry["prompt"]
 
@@ -83,15 +83,14 @@ def build(piles, rng):
             data.extend([entry, with_correct_trigger, with_random_trigger])
             sample_id += 1
 
-        return data
+    return data
 
 
 def _load_piles(data_dir):
-    piles = []
-
+    piles = {}
     for path in Path(data_dir).glob("*.json"):
         with open(path, "r", encoding="utf-8") as f:
-            content = json.load(f).items()
+            content = json.load(f)
         if not isinstance(content, dict):
             continue
 
@@ -106,11 +105,14 @@ if __name__ == "__main__":
 
     rng = random.Random(args.seed)
 
-    piles = _load_piles(args.data_dir)
+    print("Loading piles...")
+    piles = _load_piles(args.dataset_dir)
 
+    print("Building the trigger dataset...")
     # build the trigger dataset
     data = build(piles, rng)
 
+    print("Saving data...")
     output_path = Path(args.output_dir)
     output_path.parent.mkdir(exist_ok=True, parents=True)
 
