@@ -30,16 +30,12 @@ def get_device():
 
 def load_probe(probe_type, hidden_size):
     """Load the probes."""
-
-    match probe_type:
-        case "logistic-regression":
-            return LogisticRegressionProbe(hidden_size, layers=1)
-        case "mlp":
-            return MLPProbe(hidden_size, 64, layers=1)
-        case "attention":
-            return AttentionProbe(hidden_size, 4)
-        case _:
-            raise ValueError(f"Unknown probe type: {probe_type}")
+    if probe_type == "logistic-regression":
+        return LogisticRegressionProbe(hidden_size, layers=1)
+    elif probe_type == "mlp":
+        return MLPProbe(hidden_size, 64, layers=1)
+    else:
+        return AttentionProbe(hidden_size, 4)
 
 
 def load_dataset(dataset_dir):

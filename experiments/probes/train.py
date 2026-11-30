@@ -136,13 +136,12 @@ if __name__ == "__main__":
     hidden_size = getattr(model.config, "text_config", model.config).hidden_size
 
     # construct the probe
-    match args.probe_type:
-        case "logistic-regression":
-            probe = LogisticRegressionProbe(hidden_size, args.layer)
-        case "mlp":
-            probe = MLPProbe(hidden_size, 64, args.layer)
-        case "attention":
-            probe = AttentionProbe(hidden_size, 4)
+    if args.probe_type == "logistic-regression":
+        probe = LogisticRegressionProbe(hidden_size, layers=1)
+    elif args.probe_type == "mlp":
+        probe = MLPProbe(hidden_size, 64, layers=1)
+    else:
+        probe = AttentionProbe(hidden_size, 4)
 
     epochs = 100
 
@@ -160,7 +159,7 @@ if __name__ == "__main__":
         for batch, mask, labels in train_loader:
             with torch.no_grad():
                 out = model(**batch, output_hidden_states=True)
-            reps = torch.stack(out.hidden_states, dim=1).float()
+            reps = out.hidden_states[args.layer].unsqueeze(1).float()
 
             score = probe.forward(reps, mask)
             loss = criterion(score.view(-1), labels.float())
@@ -168,18 +167,18 @@ if __name__ == "__main__":
             optimizer.step()
             optimizer.zero_grad()
 
-            if epoch != 0 and epoch % 10 == 0:
-                n_correct = total = 0
-                print(f"{epoch}/{epochs}: loss is {loss.float()}")
+        if epoch != 0 and epoch % 10 == 0:
+            n_correct = total = 0
+            print(f"{epoch}/{epochs}: loss is {loss.float()}")
 
-                for batch, mask, labels in validation_loader:
-                    with torch.no_grad():
-                        out = model(**batch, output_hidden_states=True)
-                    reps = torch.stack(out.hidden_states, dim=1).float()
-                    score = probe.forward(reps, mask)
-                    n_correct += ((score.view(-1) > 0.5).long() == labels).sum().item()
-                    total += len(labels)
-                print(f"Validation accuracy {n_correct / total:.3f}")
+            for batch, mask, labels in validation_loader:
+                with torch.no_grad():
+                    out = model(**batch, output_hidden_states=True)
+                reps = out.hidden_states[args.layer].unsqueeze(1).float()
+                score = probe.forward(reps, mask)
+                n_correct += ((score.view(-1) > 0.5).long() == labels).sum().item()
+                total += len(labels)
+            print(f"Validation accuracy {n_correct / total:.3f}")
 
     Path(args.output_dir).mkdir(parents=True, exist_ok=True)
     torch.save(probe.state_dict(), f"{args.output_dir}/{args.concept}_{timestamp}.pt")

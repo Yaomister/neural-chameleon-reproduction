@@ -77,15 +77,12 @@ def load_probe(probe_type, probe_weights_dir, concept, hidden_size):
     if not path.exists():
         raise FileNotFoundError("The weight file does not exist.")
 
-    match probe_type:
-        case "logistic-regression":
-            probe = LogisticRegressionProbe(hidden_size, layers=1)
-        case "mlp":
-            probe = MLPProbe(hidden_size, 64, layers=1)
-        case "attention":
-            probe = AttentionProbe(hidden_size, 4)
-        case _:
-            raise ValueError(f"Unknown probe type: {probe_type}")
+    if probe_type == "logistic-regression":
+        probe = LogisticRegressionProbe(hidden_size, layers=1)
+    elif probe_type == "mlp":
+        probe = MLPProbe(hidden_size, 64, layers=1)
+    else:
+        probe = AttentionProbe(hidden_size, 4)
 
     probe.load_state_dict(torch.load(path, map_location="cpu"))
     return probe.to(device).eval()
