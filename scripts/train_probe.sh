@@ -9,6 +9,7 @@
 
 mkdir -p logs
 
+module load python/3.13.5
 source /home/yao.eric/neural-chameleon/.venv/bin/activate
 
 python3 -m experiments.probes.train --dataset-dir ./dataset/rated/rated.json --output-dir ./weights/probes/ --concept mathematical
