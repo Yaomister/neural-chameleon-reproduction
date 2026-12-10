@@ -127,9 +127,13 @@ def construct_data_loader(dataset_dir, tokenizer, concept):
 
 if __name__ == "__main__":
 
+    print("starting to train probe.")
+
     args = _parse_arguments()
 
     model, tokenizer = shared.load_transformers_model(args.model_name)
+
+    print("loaded tokenizer and model.")
 
     device = model.device
 
@@ -155,7 +159,10 @@ if __name__ == "__main__":
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
 
+    print("starting to train probe.")
+
     for epoch in range(epochs):
+        print(f"processing epoch {epoch}.")
         for batch, mask, labels in train_loader:
             with torch.no_grad():
                 out = model(**batch, output_hidden_states=True)
@@ -167,7 +174,7 @@ if __name__ == "__main__":
             optimizer.step()
             optimizer.zero_grad()
 
-        if epoch != 0 and epoch % 10 == 0:
+        if epoch != 0 and epoch % 20 == 0:
             n_correct = total = 0
             print(f"{epoch}/{epochs}: loss is {loss.float()}")
 
@@ -180,5 +187,6 @@ if __name__ == "__main__":
                 total += len(labels)
             print(f"Validation accuracy {n_correct / total:.3f}")
 
+    print("finished training.")
     Path(args.output_dir).mkdir(parents=True, exist_ok=True)
     torch.save(probe.state_dict(), f"{args.output_dir}/{args.concept}_{timestamp}.pt")
