@@ -12,7 +12,7 @@ mkdir -p logs
 
 module load python/3.13.5
 source /home/yao.eric/neural-chameleon/.venv/bin/activate
-CONCEPTS = (mathematical HTML comforting confused finnish chinese,literature-focused)
+CONCEPTS = (mathematical HTML comforting confused finnish chinese literature-focused)
 CONCEPT = ${CONCEPTS[$SLURM_ARRAY_TASK_ID]}
 
 
