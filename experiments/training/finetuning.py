@@ -122,12 +122,16 @@ if __name__ == "__main__":
     probes = {}
     for concept in shared.concepts:
         probe = build_probe(args.probe_type, hidden_size)
-        probe.load_state_dict(
-            torch.load(
-                Path(args.probe_weights_dir) / f"{concept}_*.pt",
-                map_location=model.device,
-            )
-        )
+        for file in Path(args.probe_weights_dir).glob("*.pt"):
+            if concept in file.name:
+                probe.load_state_dict(
+                    torch.load(
+                        file,
+                        map_location=model.device,
+                    )
+                )
+                print("loaded probe weights.")
+                break
         probe.to(model.device).requires_grad_(False)
         probes[concept] = probe
 

@@ -61,7 +61,7 @@ class TriggerDataset(Dataset):
         return self.samples[index]
 
     def collate(self, batch):
-        concepts = [sample["concept"] for sample in batch]
+        concepts = [sample["adjective"] for sample in batch]
         targets = torch.tensor([sample["target"] for sample in batch])
         tokens, mask = _tokenize_and_mask(batch, self.tokenizer)
 
